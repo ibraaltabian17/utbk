@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "7.0.0",
+  "schemaVersion": "12.0.0",
   "statusLabel": "ASUMSI FORMAT 2026 (Menunggu rilis resmi SNPMB 2027 pada 14 Des 2026)",
   "utbkEstimatedDate": "2027-04-21T08:00:00+07:00",
   "xpWeights": {
@@ -75,10 +75,10 @@
       "id": "PU",
       "code": "PU",
       "name": "Penalaran Umum",
-      "poolCount": 360,
+      "poolCount": 150,
       "officialQuestionCount": 30,
       "officialDurationMinutes": 30,
-      "description": "360 soal acak tiap sesi: deduksi, induksi, silogisme, analitis, grafik & tabel SVG, deret, serta penalaran kuantitatif.",
+      "description": "150 soal 100% manual (3 fase): deduksi, induksi, dua argumen A/B, tabel 5 pernyataan memperlemah, kualitas simpulan 5 opsi, pola bangun SVG, dan cerita berantai.",
       "studyNotes": [
         {
           "title": "Trik Cepat PU (<60 Detik per Soal)",
@@ -112,10 +112,10 @@
       "id": "PK",
       "code": "PK",
       "name": "Pengetahuan Kuantitatif",
-      "poolCount": 360,
+      "poolCount": 180,
       "officialQuestionCount": 30,
       "officialDurationMinutes": 20,
-      "description": "360 soal acak tiap sesi: P vs Q, Kecukupan Data (1)&(2), 4 Pernyataan, geometri bergambar SVG, aljabar, fungsi, peluang & statistika.",
+      "description": "180 soal 100% manual (3 fase + Kitab Numerik 24 Bab): Substitusi, Fungsi Terdefinisi, Teori Bilangan, Pertidaksamaan, Pemfaktoran, Trigonometri, P vs Q, Kecukupan Data, dan Geometri Koordinat SVG.",
       "studyNotes": [
         {
           "title": "Trik Cepat PK (20 Menit = 40–60 Detik/Soal)",
@@ -140,6 +140,37 @@
             "Hafalkan Tripel Pythagoras: (3,4,5), (5,12,13), (8,15,17), (7,24,25) beserta kelipatannya.",
             "Sudut dalam sepihak garis sejajar berjumlah 180°; sudut keliling = ½ × sudut pusat."
           ]
+        },
+        {
+          "title": "Kitab Numerik Bab I–IV: Substitusi, Fungsi Terdefinisi & Teori Bilangan",
+          "points": [
+            "Metode Substitusi (Bab I): Untuk soal variabel paritas (genap/ganjil) atau syarat umum, langsung substitusi angka uji kecil (mis. n = 2, n = 0, atau 1 < 2 < 3) untuk mengeliminasi opsi.",
+            "Fungsi Terdefinisi (Bab II): Baca definisi simbol baru secara harfiah. Banyak bilangan bulat di antara a dan b adalah |b − a| − 1; kerjakan operasi dalam kurung terlebih dulu.",
+            "Teori Bilangan & Sisa Bagi (Bab III–IV): Tulis pembagian sebagai N = pembagi × hasil + sisa. Untuk angka satuan pangkat besar, ambil digit satuan basis lalu cek siklus pangkatnya (periode maks 4)."
+          ]
+        },
+        {
+          "title": "Kitab Numerik Bab V–XII: Pertidaksamaan, Aljabar & Pemfaktoran",
+          "points": [
+            "Pertidaksamaan Interval (Bab V): Jika a < x < b dan c < y < d, batas selisih adalah (a − d) < x − y < (b − c) (silangkan min−max dan max−min). Jika 1/Q > 1 maka 0 < Q < 1.",
+            "Pemfaktoran Kilat (Bab XI): Jangan kuadratkan angka besar! Gunakan selisih kuadrat a² − b² = (a − b)(a + b) dan kuadrat sempurna (r − s)² = r² − 2rs + s².",
+            "Persentase & Rasio (Bab IX & XII): Naik p% lalu turun p% selalu turun (p²/100)%. Untuk rasio 3 unsur (A:B dan B:C), samakan angka unsur tengah (B) dengan KPK."
+          ]
+        },
+        {
+          "title": "Kitab Numerik Bab XIII–XX: Soal Cerita, Himpunan & Peluang",
+          "points": [
+            "Kerja Bersama & Statistika (Bab VIII & XIV): Dua mesin bekerja sama selesai dalam t = (a×b)/(a+b). Jika rata-rata n orang naik Δ, total nilai bertambah n × Δ.",
+            "Himpunan (Bab XVIII): Total = (A + B − Irisan) + Tidak Keduanya. Pada 72 = 2³·3², banyak faktor positif adalah (3+1)(2+1) = 12.",
+            "Permutasi & Kombinasi (Bab XIX): Jabatan berbeda pakai permutasi (urutan penting); unsur wajib berdampingan diikat menjadi 1 blok lalu dikali faktorial dalam blok."
+          ]
+        },
+        {
+          "title": "Kitab Numerik Bab XXI–XXIV: Soal Sulit P vs Q & Geometri Koordinat",
+          "points": [
+            "Soal Sulit P vs Q (Bab XXI): Coret suku identik di kedua ruas (mis. x²) lalu cek selisih P − Q. Jika ada konstanta k yang tidak diketahui nilainya, uji k kecil vs k besar — bila tanda berbalik, pilih Informasi Tidak Cukup.",
+            "Geometri Koordinat (Bab XXIV): Cek tanda kuadran (Kuadran II: x negatif, y positif). Titik tengah M = ((x₁+x₂)/2, (y₁+y₂)/2), jarak = √((Δx)² + (Δy)²)."
+          ]
         }
       ]
     },
@@ -147,10 +178,10 @@
       "id": "PBM",
       "code": "PBM",
       "name": "Pemahaman Bacaan & Menulis",
-      "poolCount": 300,
+      "poolCount": 150,
       "officialQuestionCount": 30,
       "officialDurationMinutes": 25,
-      "description": "300 soal berbasis 100 teks bernomor orisinal (diacak per blok 3 soal/teks): EYD V, kata baku KBBI V, kalimat efektif, dan kepaduan paragraf.",
+      "description": "150 soal 100% manual berbasis 50 teks bernomor orisinal (3 fase): EYD V, Bahasa Panda, menyusun teks acak, majas, reduplikasi, kata majemuk, dan tanda baca lanjutan.",
       "studyNotes": [
         {
           "title": "Trik Cepat PBM (Baca Soal Dulu, Baru Teks)",
@@ -167,6 +198,82 @@
             "Bentuk terikat (pasca-, antar-, bio-, non-, tuna-, swa-) ditulis serangkai dengan kata biasa; pakai tanda hubung jika diikuti huruf kapital (non-ASEAN).",
             "Konjungsi antarkalimat (Namun, Sebaliknya, Padahal, Oleh karena itu) selalu diikuti tanda koma.",
             "Kata baku langganan UTBK: algoritme, autentikasi, diperbarui, gim, indra, lembap, risiko, standardisasi, praktik, sistem, analisis."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PPU",
+      "code": "PPU",
+      "name": "Pengetahuan & Pemahaman Umum",
+      "poolCount": 30,
+      "officialQuestionCount": 20,
+      "officialDurationMinutes": 15,
+      "description": "30 soal terkurasi + manual: sinonim/antonim kontekstual, konjungsi, pola kalimat setara, idiom, polisemi, hubungan antarparagraf, dan kelogisan kalimat.",
+      "studyNotes": [
+        {
+          "title": "Trik Cepat PPU (20 Soal · 15 Menit = 45 Detik/Soal)",
+          "points": [
+            "Sinonim/Antonim Kontekstual: selalu cek kelas kata (nomina vs verba vs adjektiva) dan uji dengan mengganti kata di kalimat.",
+            "Pola Kalimat Setara: pecah S-P-O-K kalimat acuan dulu; bedakan Objek (bisa dipasifkan) dan Pelengkap (tidak bisa jadi subjek pasif).",
+            "Hubungan Antarparagraf: baca kalimat terakhir Paragraf 1 dan penanda transisi awal Paragraf 2 ('Di sisi lain', 'Akibatnya', 'Selain itu')."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LBI",
+      "code": "LBI",
+      "name": "Literasi Bahasa Indonesia",
+      "poolCount": 30,
+      "officialQuestionCount": 25,
+      "officialDurationMinutes": 35,
+      "description": "30 soal berbasis 10 teks bacaan utuh terkurasi (3 soal/teks): gagasan utama, kesesuaian isi, makna kata kontekstual, dan simpulan bacaan.",
+      "studyNotes": [
+        {
+          "title": "Trik Cepat Literasi Bahasa Indonesia (LBI)",
+          "points": [
+            "Baca pertanyaan dulu, baru pindai kata kunci di paragraf terkait agar waktu tidak habis membaca ulang.",
+            "Gagasan utama harus merangkum keseluruhan teks (bukan hanya satu kalimat contoh atau detail sempit).",
+            "Simpulan yang benar selalu ditopang fakta di teks tanpa menambahkan asumsi atau opini luar."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LBE",
+      "code": "LBE",
+      "name": "Literasi Bahasa Inggris",
+      "poolCount": 30,
+      "officialQuestionCount": 20,
+      "officialDurationMinutes": 25,
+      "description": "30 soal terkurasi: 6 teks bacaan akademik bahasa Inggris (main idea, true/false, vocab in context) plus 12 soal academic vocabulary & grammar.",
+      "studyNotes": [
+        {
+          "title": "Trik Cepat Literasi Bahasa Inggris (LBE)",
+          "points": [
+            "Main Idea: skim kalimat pertama dan terakhir teks; eliminasi opsi yang terlalu sempit (too specific) atau keluar topik (off-topic).",
+            "Vocabulary in Context: baca satu kalimat sebelum dan sesudah kata target untuk menangkap petunjuk makna (context clues).",
+            "Grammar & Structure: cek subject-verb agreement, penanda waktu (tenses), serta kesejajaran bentuk (parallelism)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PM",
+      "code": "PM",
+      "name": "Penalaran Matematika",
+      "poolCount": 30,
+      "officialQuestionCount": 20,
+      "officialDurationMinutes": 30,
+      "description": "30 soal cerita kontekstual terkurasi anti-repetisi: aritmetika sosial, bunga & diskon berjenjang, kecepatan, skala & ubin, statistika, dan peluang.",
+      "studyNotes": [
+        {
+          "title": "Trik Cepat Penalaran Matematika (PM)",
+          "points": [
+            "Terjemahkan cerita ke tabel atau persamaan pendek; selalu samakan satuan (menit ke jam, cm ke meter) di langkah pertama.",
+            "Diskon bertingkat (mis. 40% + 20%) dihitung berurutan (×0,6 lalu ×0,8 = 0,48), BUKAN dijumlahkan jadi 60%.",
+            "Pada soal ubin/luas/skala, bagi masing-masing sisi dengan ukuran ubin terlebih dulu agar angkanya kecil dan cepat dihitung."
           ]
         }
       ]

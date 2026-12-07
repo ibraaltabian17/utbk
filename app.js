@@ -1,9 +1,9 @@
-/* SNBT Quest 2027 v7 — 1.020 Soal, Acak Anti-Hafalan, Trik Cepat & Skor IRT Detail */
+/* SNBT Quest 2027 v7 — 600 Soal · 7 Subtes Lengkap, Acak Anti-Hafalan, Trik Cepat & Skor IRT Detail */
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "snbt_quest_v7_state";
-  const ACTIVE_KEY = "snbt_quest_v7_active";
+  const STORAGE_KEY = "snbt_quest_v9_state";
+  const ACTIVE_KEY = "snbt_quest_v9_active";
 
   const ICONS = {
     logo: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>',
@@ -34,10 +34,12 @@
 
   let MATERI = null;
   let SOAL = null;
+  let PTN = null;
   let state = null;
   let ui = {
     tab: "learn",
     subtestId: "PU",
+    phase: "all",
     openNode: null,
     theme: "light",
     session: null,
@@ -46,7 +48,10 @@
     showNavDrawer: false,
     modal: null,
     obIntensity: 2,
-    obSubtest: "PU"
+    obSubtest: "PU",
+    ptnFilter: "ALL",
+    ptnQuery: "",
+    ptnSimScore: ""
   };
   let timerInterval = null;
 
@@ -69,7 +74,8 @@
       wrongBank: [],
       topicStats: {},
       history: [],
-      tryoutHistory: []
+      tryoutHistory: [],
+      targetPtns: []
     };
   }
 
@@ -83,6 +89,7 @@
       }
       if (!s.seenIds || typeof s.seenIds !== "object") s.seenIds = {};
       if (!Array.isArray(s.tryoutHistory)) s.tryoutHistory = [];
+      if (!Array.isArray(s.targetPtns)) s.targetPtns = [];
       return s;
     } catch (_) { return defaultState(); }
   }
@@ -157,7 +164,7 @@
 
   function orderDuolingoStyle(rawQs, subtestId) {
     const diffRank = { mudah: 1, sedang: 2, sulit: 3 };
-    if (subtestId === "PBM") {
+    if (subtestId === "PBM" || subtestId === "LBI" || subtestId === "LBE") {
       const groups = new Map();
       rawQs.forEach(q => {
         const g = q.passageGroup || q.id;
@@ -177,13 +184,34 @@
     return [...easy, ...med, ...hard];
   }
 
-  // Smart Randomized Draw: Always fresh random set prioritizing unseen questions!
-  function drawRandomizedSet(subtestId, count) {
-    const pool = SOAL.questions.filter(q => q.subtestId === subtestId);
+  // Helper evaluasi peluang PTN 2026 berdasarkan skor (memperhitungkan min-max Excel @TakanashiKim)
+  function evalPtnChance(score, item) {
+    if (score == null || isNaN(score) || score <= 0) return { label: "Belum ada skor", cls: "mid", diff: 0 };
+    if (score >= item.max) return { label: "Peluang Aman", cls: "safe", diff: Math.round((score - item.max) * 10) / 10 };
+    if (score >= item.min) return { label: "Kompetitif", cls: "mid", diff: Math.round((score - item.min) * 10) / 10 };
+    const need = Math.ceil(item.min - score);
+    return { label: `Naikkan +${need} poin`, cls: "low", diff: -need };
+  }
+
+  function getActiveUserScore() {
+    if (ui.ptnSimScore !== "" && !isNaN(Number(ui.ptnSimScore)) && Number(ui.ptnSimScore) >= 200) {
+      return Math.min(1000, Number(ui.ptnSimScore));
+    }
+    const th = state.tryoutHistory || [];
+    if (th.length) return Math.max(...th.map(t => t.irt));
+    const h = state.history || [];
+    if (h.length) return h[0].irt;
+    return null;
+  }
+
+  // Smart Randomized Draw: Always fresh random set prioritizing unseen questions (with optional 3-phase filter)!
+  function drawRandomizedSet(subtestId, count, phaseFilter) {
+    const pf = phaseFilter || "all";
+    const pool = SOAL.questions.filter(q => q.subtestId === subtestId && (pf === "all" || q.phase === pf));
     if (!pool.length) return [];
     const seen = state.seenIds || {};
 
-    if (subtestId === "PBM") {
+    if (subtestId === "PBM" || subtestId === "LBI" || subtestId === "LBE") {
       const gMap = new Map();
       pool.forEach(q => {
         const g = q.passageGroup || q.id;
@@ -201,7 +229,7 @@
           picked.push(grp[j]);
         }
       }
-      return orderDuolingoStyle(picked, "PBM");
+      return orderDuolingoStyle(picked, subtestId);
     }
 
     // Balanced difficulty targets (approx 33% mudah, 40% sedang, 27% sulit)
@@ -231,8 +259,9 @@
     return orderDuolingoStyle(chosen.slice(0, count), subtestId);
   }
 
-  function getSubtestCoverage(subtestId) {
-    const pool = SOAL.questions.filter(q => q.subtestId === subtestId);
+  function getSubtestCoverage(subtestId, phaseFilter) {
+    const pf = phaseFilter || "all";
+    const pool = SOAL.questions.filter(q => q.subtestId === subtestId && (pf === "all" || q.phase === pf));
     const seen = state.seenIds || {};
     const done = pool.filter(q => seen[q.id]).length;
     return { done, total: pool.length, pct: pool.length ? Math.round((done / pool.length) * 100) : 0 };
@@ -274,17 +303,18 @@
 
   function startTryout(fullMode) {
     const blocks = MATERI.subtests.map(st => {
-      const count = fullMode ? 30 : 10;
-      const picked = drawRandomizedSet(st.id, count);
-      const mins = fullMode ? st.officialDurationMinutes : 10;
+      const count = fullMode ? Math.min(st.officialQuestionCount || 20, st.poolCount) : 5;
+      const picked = drawRandomizedSet(st.id, count, "all");
+      const mins = fullMode ? st.officialDurationMinutes : 5;
       return { subtestId: st.id, name: st.name, count: picked.length, durationSec: mins * 60, questions: picked };
     });
+    const totalQ = blocks.reduce((a, b) => a + b.count, 0);
     const first = blocks[0];
     startSession({
       mode: "tryout",
       tryoutType: fullMode ? "full" : "quick",
       subtestId: first.subtestId,
-      title: fullMode ? "Tryout Penuh Mingguan (90 Soal)" : "Tryout Cepat Harian (30 Soal)",
+      title: fullMode ? `Tryout Penuh 7 Subtes (${totalQ} Soal)` : `Tryout Cepat 7 Subtes (${totalQ} Soal)`,
       questions: first.questions,
       keepOrder: true,
       durationSec: first.durationSec,
@@ -540,7 +570,7 @@
     return `
       <div class="onboard-wrap">
         <div class="onboard-card">
-          <div class="onboard-badge">${ICONS.logo}<span>SNBT Quest 2027 · 1.020 Soal Acak</span></div>
+          <div class="onboard-badge">${ICONS.logo}<span>SNBT Quest 2027 · 600 Soal · 7 Subtes Lengkap Acak</span></div>
           <h1 class="onboard-title">Atur ritme belajarmu dulu</h1>
           <p class="onboard-sub">Tiap sesi menarik 30 soal acak baru (prioritas soal belum dikerjakan) lalu menyusunnya bertahap dari mudah ke sulit ala Duolingo.</p>
 
@@ -606,12 +636,27 @@
     const doneToday = state.dailyPacksDone.count;
     const goalPct = Math.min(100, Math.round((doneToday / goal) * 100));
     const saved = getActive();
-    const cov = getSubtestCoverage(st.id);
+    const activePhase = ui.phase || "all";
+    const cov = getSubtestCoverage(st.id, activePhase);
+    const phases = [
+      { id: "all", label: "Semua Fase" },
+      { id: "fundamental", label: "1. Fundamental" },
+      { id: "subtes", label: "2. Subtes Utama" },
+      { id: "intensif", label: "3. Intensif" }
+    ];
+    const phaseDesc = {
+      all: "Campuran seluruh 150 soal manual (Fundamental + Subtes Utama + Intensif).",
+      fundamental: "Fase 1 (Fundamental): kuasai dasar logika, berhitung inti, dan EYD V dulu.",
+      subtes: "Fase 2 (Subtes Utama): variasi format UTBK 2025/2026, grafik & tabel.",
+      intensif: "Fase 3 (Intensif): pola Alternatifa, soal berantai, trigonometri, fungsi sepotong & Bahasa Panda."
+    };
+    const phaseLabelShort = { all: "Semua", fundamental: "Fundamental", subtes: "Subtes", intensif: "Intensif" }[activePhase];
 
+    const setN = Math.min(30, cov.total || 30);
     const nodes = [
-      { key: `${st.id}:s1`, title: `Latihan Acak 1 · 30 Soal ${st.code}`, meta: st.id === "PBM" ? "10 Teks Acak Baru · Bertahap" : "Acak Anti-Hafalan · Mudah → Sulit", mode: "unit" },
-      { key: `${st.id}:s2`, title: `Latihan Acak 2 · 30 Soal ${st.code}`, meta: "Prioritas soal baru + Trik Cepat <60 dtk", mode: "unit" },
-      { key: `${st.id}:cbt`, title: `Ujian Waktu CBT ${st.code} (30 Soal)`, meta: `Timer resmi ${st.officialDurationMinutes} menit · Skor IRT 200–1000`, mode: "cbt" }
+      { key: `${st.id}:${activePhase}:s1`, title: `Latihan Acak 1 · ${phaseLabelShort} ${st.code}`, meta: (st.id === "PBM" || st.id === "LBI" || st.id === "LBE") ? `${setN} Soal Berteks · Bertahap` : `${setN} Soal Acak Baru · Mudah -> Sulit`, mode: "unit" },
+      { key: `${st.id}:${activePhase}:s2`, title: `Latihan Acak 2 · ${phaseLabelShort} ${st.code}`, meta: "Prioritas soal baru + Trik Cepat <60 dtk", mode: "unit" },
+      { key: `${st.id}:${activePhase}:cbt`, title: `Ujian Waktu CBT ${st.code} (${phaseLabelShort})`, meta: `Timer resmi ${st.officialDurationMinutes} menit · Skor IRT 200–1000`, mode: "cbt" }
     ];
     const firstUndone = nodes.findIndex(n => !state.completedNodes[n.key]);
     const activeIdx = firstUndone === -1 ? 0 : firstUndone;
@@ -635,9 +680,9 @@
                 : `Menarik 30 soal acak baru dari ${cov.total} soal ${st.code} (prioritas yang belum dikerjakan), tersusun bertahap ala Duolingo.`}</div>
               <div class="pop-btns ${n.mode === "cbt" ? "single" : ""}">
                 ${n.mode === "cbt"
-                  ? `<button class="btn btn-primary" data-start-cbt="${st.id}">${ICONS.timer}<span>Mulai Ujian CBT</span></button>`
-                  : `<button class="btn btn-primary" data-start-rand="${st.id}:${n.key}:practice">${ICONS.shuffle}<span>Latihan Santai</span></button>
-                     <button class="btn btn-soft" data-start-rand="${st.id}:${n.key}:quiz">${ICONS.timer}<span>Kuis ${st.officialDurationMinutes}m</span></button>`}
+                  ? `<button class="btn btn-primary" data-start-cbt="${st.id}|${activePhase}">${ICONS.timer}<span>Mulai Ujian CBT</span></button>`
+                  : `<button class="btn btn-primary" data-start-rand="${st.id}|${n.key}|practice|${activePhase}">${ICONS.shuffle}<span>Latihan Santai</span></button>
+                     <button class="btn btn-soft" data-start-rand="${st.id}|${n.key}|quiz|${activePhase}">${ICONS.timer}<span>Kuis ${st.officialDurationMinutes}m</span></button>`}
               </div>
             </div>
           ` : ""}
@@ -680,6 +725,17 @@
               </button>
             `;
           }).join("")}
+        </div>
+
+        <div class="phase-bar">
+          ${phases.map(p => {
+            const pc = getSubtestCoverage(st.id, p.id);
+            return `<button class="phase-pill ${activePhase === p.id ? "active" : ""}" data-phase="${p.id}"><span>${p.label}</span><small>${pc.done}/${pc.total} soal</small></button>`;
+          }).join("")}
+        </div>
+        <div class="phase-banner">
+          <span><strong>Alur 3 Fase:</strong> ${esc(phaseDesc[activePhase])}</span>
+          <span style="font-weight:800; color:var(--primary);">1 hari · 1 subtes · 1 materi</span>
         </div>
 
         <div class="unit-section">
@@ -921,6 +977,36 @@
           </div>
         ` : ""}
 
+        ${PTN && PTN.items && PTN.items.length ? (() => {
+          const targets = (state.targetPtns || []).map(k => PTN.items.find(x => `${x.ptn}||${x.prodi}` === k)).filter(Boolean);
+          const recs = targets.length ? targets : PTN.items.slice().sort((a, b) => Math.abs(a.avg - sum.irt) - Math.abs(b.avg - sum.irt)).slice(0, 4);
+          return `
+            <div class="ptn-card" style="margin-bottom:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                <div>
+                  <h3 style="font-size:15.5px; font-weight:800;">Cek Peluang PTN 2026 (Skor Sesi Ini: ${sum.irt})</h3>
+                  <p style="font-size:12.5px; color:var(--text-muted);">${targets.length ? "Perbandingan langsung terhadap Target Pilihan PTN kamu." : "Contoh prodi dengan skor diterima 2026 yang dekat dengan skormu (atur Target PTN di menu Tryout)."}</p>
+                </div>
+                <button class="btn btn-soft btn-sm" id="btn-goto-ptn">Cari &amp; Atur Target PTN</button>
+              </div>
+              ${recs.map(item => {
+                const ev = evalPtnChance(sum.irt, item);
+                const rng = item.min === item.max ? item.min.toFixed(2) : `${item.min.toFixed(2)} – ${item.max.toFixed(2)}`;
+                return `
+                  <div class="ptn-row">
+                    <div>
+                      <div style="font-size:13.5px; font-weight:800;">${esc(item.ptn)} · ${esc(item.prodi)}</div>
+                      <div style="font-size:12px; color:var(--text-soft);">Skor diterima 2026: <strong>${rng}</strong> (${item.n} data · ${esc(item.region)})</div>
+                    </div>
+                    <span class="ptn-status ${ev.cls}">${esc(ev.label)}</span>
+                  </div>
+                `;
+              }).join("")}
+              <div class="ptn-note">${esc(PTN.note)}</div>
+            </div>
+          `;
+        })() : ""}
+
         <div class="filter-row">
           <button class="chip-btn ${ui.reviewFilter === "all" ? "active" : ""}" data-rf="all">Semua (${sum.details.length})</button>
           <button class="chip-btn ${ui.reviewFilter === "wrong" ? "active" : ""}" data-rf="wrong">Salah (${sum.details.filter(d => !d.ok).length})</button>
@@ -957,29 +1043,27 @@
           <div><h1 class="page-title">Tryout UTBK-SNBT &amp; Skor IRT</h1><p class="page-sub">Simulasi Blocking Time resmi dengan soal acak baru tiap sesi (prioritas soal yang belum pernah dikerjakan).</p></div>
         </div>
 
-        <div class="kpi-4">
+        <div class="sub-avg-grid">
           <div class="kpi">
-            <div class="kpi-l">Skor Tryout Terbaik</div>
+            <div class="kpi-l">Skor Terbaik</div>
             <div class="kpi-v" style="color:var(--primary);">${best !== null ? best : "—"}</div>
-            ${bestCat ? `<div style="font-size:11.5px; font-weight:700; color:var(--teal); margin-top:2px;">${bestCat.label}</div>` : `<div style="font-size:11.5px; color:var(--text-soft);">Belum ada tryout</div>`}
+            ${bestCat ? `<div style="font-size:11px; font-weight:700; color:var(--teal); margin-top:2px;">${bestCat.label}</div>` : `<div style="font-size:11px; color:var(--text-soft);">Belum ada tryout</div>`}
           </div>
-          <div class="kpi"><div class="kpi-l">Rata-rata PU</div><div class="kpi-v">${avgSub("PU")}</div></div>
-          <div class="kpi"><div class="kpi-l">Rata-rata PK</div><div class="kpi-v">${avgSub("PK")}</div></div>
-          <div class="kpi"><div class="kpi-l">Rata-rata PBM</div><div class="kpi-v">${avgSub("PBM")}</div></div>
+          ${MATERI.subtests.map(s => `<div class="kpi"><div class="kpi-l">Avg ${s.code}</div><div class="kpi-v">${avgSub(s.code)}</div></div>`).join("")}
         </div>
 
         <div class="cards-2">
           <div class="card">
-            <div style="font-size:12px; font-weight:800; color:var(--teal); margin-bottom:6px;">30 MENIT · 30 SOAL ACAK BARU</div>
-            <h2 style="font-size:18px; font-weight:800; margin-bottom:6px;">Tryout Cepat Harian</h2>
-            <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">10 PU (10 mnt) → 10 PK (10 mnt) → 10 PBM (10 mnt). Cocok untuk cek skor harian &amp; latihan manajemen waktu.</p>
-            <button class="btn btn-teal btn-full" id="btn-to-quick">${ICONS.timer}<span>Mulai Tryout Cepat</span></button>
+            <div style="font-size:12px; font-weight:800; color:var(--teal); margin-bottom:6px;">35 MENIT · 35 SOAL · 7 SUBTES LENGKAP</div>
+            <h2 style="font-size:18px; font-weight:800; margin-bottom:6px;">Tryout Cepat 7 Subtes</h2>
+            <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">5 soal acak per subtes (PU → PPU → PBM → PK → LBI → LBE → PM, 5 mnt/subtes). Cocok untuk cek skor harian semua subtes.</p>
+            <button class="btn btn-teal btn-full" id="btn-to-quick">${ICONS.timer}<span>Mulai Tryout Cepat (7 Subtes)</span></button>
           </div>
           <div class="card">
-            <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:6px;">75 MENIT · 90 SOAL ACAK BARU</div>
-            <h2 style="font-size:18px; font-weight:800; margin-bottom:6px;">Tryout Penuh Mingguan</h2>
-            <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">30 PU (30 mnt) → 30 PK (20 mnt) → 30 PBM (25 mnt). Simulasi stamina penuh + skor IRT total &amp; per subtes.</p>
-            <button class="btn btn-primary btn-full" id="btn-to-full">${ICONS.trophy}<span>Mulai Tryout Penuh</span></button>
+            <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:6px;">180 MENIT · 165 SOAL · BLOCKING TIME</div>
+            <h2 style="font-size:18px; font-weight:800; margin-bottom:6px;">Tryout Penuh 7 Subtes Resmi</h2>
+            <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">Simulasi penuh seluruh 7 subtes resmi UTBK-SNBT (PU, PPU, PBM, PK, LBI, LBE, PM) dengan timer Blocking Time + skor IRT per subtes.</p>
+            <button class="btn btn-primary btn-full" id="btn-to-full">${ICONS.trophy}<span>Mulai Tryout Penuh (7 Subtes)</span></button>
           </div>
         </div>
 
@@ -1002,7 +1086,7 @@
               : th.slice(0, 6).map(t => {
                   const c = getScoreCategory(t.irt);
                   const ss = t.subScores || {};
-                  const subLine = ["PU", "PK", "PBM"].map(k => ss[k] ? `${k} ${ss[k].irt}` : "").filter(Boolean).join(" · ");
+                  const subLine = ["PU", "PPU", "PBM", "PK", "LBI", "LBE", "PM"].map(k => ss[k] ? `${k} ${ss[k].irt}` : "").filter(Boolean).join(" · ");
                   return `
                     <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); gap:10px;">
                       <div>
@@ -1018,6 +1102,80 @@
                 }).join("")}
           </div>
         </div>
+
+        ${PTN && PTN.items && PTN.items.length ? (() => {
+          const scoreRef = getActiveUserScore();
+          const ptnNames = Array.from(new Set(PTN.items.map(x => x.ptn))).sort();
+          const qLow = (ui.ptnQuery || "").trim().toLowerCase();
+          const filtered = PTN.items.filter(x => (ui.ptnFilter === "ALL" || x.ptn === ui.ptnFilter) && (!qLow || x.prodi.toLowerCase().includes(qLow) || x.ptn.toLowerCase().includes(qLow) || x.region.toLowerCase().includes(qLow)));
+          const targets = (state.targetPtns || []).map(k => PTN.items.find(x => `${x.ptn}||${x.prodi}` === k)).filter(Boolean);
+          return `
+            <div class="ptn-card">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                <div>
+                  <h3 style="font-size:16.5px; font-weight:800;">Cek Peluang &amp; Target PTN 2026 (${PTN.totalProdi} Prodi · ${ptnNames.length} PTN)</h3>
+                  <p style="font-size:12.5px; color:var(--text-muted);">Pilih maksimal 2 prodi target (Pilihan 1 &amp; 2) lalu bandingkan dengan skor tryout terbaikmu${scoreRef ? ` (acuan aktif: <strong>${scoreRef}</strong>)` : " atau ketik skor simulasi"}.</p>
+                </div>
+              </div>
+
+              <div class="ptn-targets" style="margin-top:12px;">
+                ${[0, 1].map(idx => {
+                  const t = targets[idx];
+                  if (!t) return `<div class="ptn-slot"><div style="font-size:12.5px; color:var(--text-soft);"><strong>Pilihan ${idx + 1}:</strong> Belum dipilih (klik tombol Pilih di daftar bawah)</div></div>`;
+                  const ev = evalPtnChance(scoreRef, t);
+                  const rng = t.min === t.max ? t.min.toFixed(2) : `${t.min.toFixed(2)} – ${t.max.toFixed(2)}`;
+                  return `
+                    <div class="ptn-slot">
+                      <div>
+                        <div style="font-size:11px; font-weight:800; color:var(--primary);">PILIHAN ${idx + 1}</div>
+                        <div style="font-size:13.5px; font-weight:800;">${esc(t.ptn)} · ${esc(t.prodi)}</div>
+                        <div style="font-size:11.5px; color:var(--text-soft);">Skor 2026: ${rng}</div>
+                      </div>
+                      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+                        <span class="ptn-status ${ev.cls}">${esc(ev.label)}</span>
+                        <button class="btn btn-soft btn-sm" style="padding:4px 8px; font-size:11px;" data-ptn-del="${esc(t.ptn + '||' + t.prodi)}">Hapus</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="ptn-controls">
+                <select class="ptn-sel" id="sel-ptn">
+                  <option value="ALL">Semua PTN (${ptnNames.length})</option>
+                  ${ptnNames.map(p => `<option value="${esc(p)}" ${ui.ptnFilter === p ? "selected" : ""}>${esc(p)}</option>`).join("")}
+                </select>
+                <input type="text" class="ptn-inp" id="inp-ptn-q" value="${esc(ui.ptnQuery)}" placeholder="Cari jurusan atau wilayah (misal: Kedokteran, Informatika, Hukum, DIY)..."/>
+                <input type="number" class="ptn-inp" id="inp-ptn-score" min="200" max="1000" value="${esc(ui.ptnSimScore)}" placeholder="Simulasi skor..."/>
+              </div>
+
+              <div style="font-size:12px; color:var(--text-soft); margin-bottom:6px;">Menampilkan ${Math.min(20, filtered.length)} dari ${filtered.length} prodi cocok:</div>
+              <div>
+                ${filtered.length === 0
+                  ? `<p style="font-size:13px; color:var(--text-muted); padding:12px 0;">Tidak ada prodi yang cocok dengan pencarian tersebut.</p>`
+                  : filtered.slice(0, 20).map(item => {
+                      const key = `${item.ptn}||${item.prodi}`;
+                      const isPicked = (state.targetPtns || []).includes(key);
+                      const ev = evalPtnChance(scoreRef, item);
+                      const rng = item.min === item.max ? item.min.toFixed(2) : `${item.min.toFixed(2)} – ${item.max.toFixed(2)}`;
+                      return `
+                        <div class="ptn-row">
+                          <div>
+                            <div style="font-size:13.5px; font-weight:800;">${esc(item.ptn)} · ${esc(item.prodi)}</div>
+                            <div style="font-size:11.5px; color:var(--text-soft);">Skor diterima 2026: <strong>${rng}</strong> · Rata-rata ${item.avg.toFixed(2)} (${item.n} data · ${esc(item.region)})</div>
+                          </div>
+                          <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="ptn-status ${ev.cls}">${esc(ev.label)}</span>
+                            <button class="btn ${isPicked ? "btn-teal" : "btn-soft"} btn-sm" style="padding:5px 10px; font-size:11.5px;" data-ptn-pick="${esc(key)}">${isPicked ? "Dipilih" : "Pilih"}</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+              </div>
+              <div class="ptn-note"><strong>Sumber:</strong> ${esc(PTN.source)}. ${esc(PTN.note)}</div>
+            </div>
+          `;
+        })() : ""}
       </div>
     `;
   }
@@ -1104,7 +1262,7 @@
     if (ui.modal === "reset") {
       return `<div class="modal-bg"><div class="modal-box">
         <h3 style="font-size:17px; font-weight:800; margin-bottom:8px;">Reset Semua Progres?</h3>
-        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">Semua XP, streak, progres 1.020 soal, skor tryout, dan ulasan salah di browser ini akan dihapus.</p>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">Semua XP, streak, progres 600 soal (7 subtes), skor tryout, dan ulasan salah di browser ini akan dihapus.</p>
         <div style="display:flex; gap:8px; justify-content:flex-end;">
           <button class="btn btn-soft btn-sm" id="btn-m-close">Batal</button>
           <button class="btn btn-danger btn-sm" id="btn-m-reset">Ya, Reset</button>
@@ -1176,16 +1334,18 @@
 
     // Learn Path (Always draws fresh randomized set prioritizing unseen questions!)
     document.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { ui.subtestId = b.getAttribute("data-sub"); ui.openNode = null; render(); });
+    document.querySelectorAll("[data-phase]").forEach(b => b.onclick = () => { ui.phase = b.getAttribute("data-phase"); ui.openNode = null; render(); });
     document.querySelectorAll("[data-node]").forEach(b => b.onclick = () => { const k = b.getAttribute("data-node"); ui.openNode = ui.openNode === k ? null : k; render(); });
     document.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => { ui.modal = { type: "guide", subtestId: b.getAttribute("data-guide") }; render(); });
 
     document.querySelectorAll("[data-start-rand]").forEach(b => b.onclick = () => {
-      const [subId, nodeKey, mode] = b.getAttribute("data-start-rand").split(":");
+      const [subId, nodeKey, mode, phase] = b.getAttribute("data-start-rand").split("|");
       const st = MATERI.subtests.find(s => s.id === subId);
-      const qs = drawRandomizedSet(subId, 30);
+      const qs = drawRandomizedSet(subId, 30, phase);
+      const pTag = phase && phase !== "all" ? ` · ${phase.charAt(0).toUpperCase() + phase.slice(1)}` : "";
       startSession({
         mode, subtestId: subId, nodeKey,
-        title: `${mode === "quiz" ? "Kuis" : "Latihan"} Acak ${st.code} (${qs.length} Soal)`,
+        title: `${mode === "quiz" ? "Kuis" : "Latihan"} Acak ${st.code}${pTag} (${qs.length} Soal)`,
         questions: qs,
         keepOrder: true,
         durationSec: mode === "quiz" ? st.officialDurationMinutes * 60 : 0
@@ -1193,12 +1353,13 @@
     });
 
     document.querySelectorAll("[data-start-cbt]").forEach(b => b.onclick = () => {
-      const subId = b.getAttribute("data-start-cbt");
+      const [subId, phase] = b.getAttribute("data-start-cbt").split("|");
       const st = MATERI.subtests.find(s => s.id === subId);
-      const qs = drawRandomizedSet(subId, 30);
+      const qs = drawRandomizedSet(subId, 30, phase);
+      const pTag = phase && phase !== "all" ? ` · ${phase.charAt(0).toUpperCase() + phase.slice(1)}` : "";
       startSession({
-        mode: "cbt", subtestId: subId, nodeKey: `${subId}:cbt`,
-        title: `Ujian CBT ${st.name} (30 Soal Acak)`,
+        mode: "cbt", subtestId: subId, nodeKey: `${subId}:${phase || "all"}:cbt`,
+        title: `Ujian CBT ${st.name}${pTag} (${qs.length} Soal)`,
         questions: qs,
         keepOrder: true,
         durationSec: st.officialDurationMinutes * 60
@@ -1252,6 +1413,44 @@
     document.querySelectorAll("[data-rf]").forEach(b => b.onclick = () => { ui.reviewFilter = b.getAttribute("data-rf"); render(); });
     const tq = document.getElementById("btn-to-quick"); if (tq) tq.onclick = () => startTryout(false);
     const tf = document.getElementById("btn-to-full"); if (tf) tf.onclick = () => startTryout(true);
+    const bptn = document.getElementById("btn-goto-ptn"); if (bptn) bptn.onclick = () => { ui.summary = null; ui.tab = "tryout"; render(); };
+    const selPtn = document.getElementById("sel-ptn"); if (selPtn) selPtn.onchange = e => { ui.ptnFilter = e.target.value; render(); };
+    const inpPtnQ = document.getElementById("inp-ptn-q");
+    if (inpPtnQ) inpPtnQ.oninput = e => {
+      const pos = e.target.selectionStart;
+      ui.ptnQuery = e.target.value;
+      render();
+      const el = document.getElementById("inp-ptn-q");
+      if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+    };
+    const inpPtnS = document.getElementById("inp-ptn-score");
+    if (inpPtnS) inpPtnS.oninput = e => {
+      ui.ptnSimScore = e.target.value;
+      render();
+      const el = document.getElementById("inp-ptn-score");
+      if (el) el.focus();
+    };
+    document.querySelectorAll("[data-ptn-pick]").forEach(b => b.onclick = () => {
+      const key = b.getAttribute("data-ptn-pick");
+      const cur = Array.isArray(state.targetPtns) ? state.targetPtns.slice() : [];
+      const idx = cur.indexOf(key);
+      if (idx >= 0) { cur.splice(idx, 1); showToast("Target PTN dihapus."); }
+      else {
+        if (cur.length >= 2) cur.shift();
+        cur.push(key);
+        showToast("Target PTN tersimpan.");
+      }
+      state.targetPtns = cur;
+      saveState();
+      render();
+    });
+    document.querySelectorAll("[data-ptn-del]").forEach(b => b.onclick = () => {
+      const key = b.getAttribute("data-ptn-del");
+      state.targetPtns = (state.targetPtns || []).filter(k => k !== key);
+      saveState();
+      showToast("Target PTN dihapus.");
+      render();
+    });
     const dw = document.getElementById("btn-drill-wrong");
     if (dw) dw.onclick = () => {
       const qs = shuffle(state.wrongBank.map(id => SOAL.questions.find(q => q.id === id)).filter(Boolean)).slice(0, 30);
@@ -1317,10 +1516,12 @@
   async function init() {
     state = loadState();
     try {
-      const [mR, sR] = await Promise.all([fetch("./materi.json"), fetch("./soal.json")]);
+      const [mR, sR, pR] = await Promise.all([fetch("./materi.json"), fetch("./soal.json"), fetch("./ptn2026.json")]);
       if (mR.ok && sR.ok) { MATERI = await mR.json(); SOAL = await sR.json(); }
+      if (pR.ok) { PTN = await pR.json(); }
     } catch (_) {}
     if (!MATERI || !SOAL) { MATERI = window.__FALLBACK_MATERI__; SOAL = window.__FALLBACK_SOAL__; }
+    if (!PTN) { PTN = window.__FALLBACK_PTN__ || { items: [] }; }
     render();
   }
   init();
