@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "7.0.0",
+  "statusLabel": "ASUMSI FORMAT 2026 (Menunggu rilis resmi SNPMB 2027 pada 14 Des 2026)",
+  "utbkEstimatedDate": "2027-04-21T08:00:00+07:00",
+  "xpWeights": {
+    "mudah": 10,
+    "sedang": 15,
+    "sulit": 25
+  },
+  "irtWeights": {
+    "mudah": 1.0,
+    "sedang": 1.4,
+    "sulit": 1.9
+  },
+  "weeklyPlan": [
+    {
+      "day": 1,
+      "title": "Hari 1 · Fondasi Logika & P vs Q",
+      "tasks": [
+        "PU Set Acak 1 (30 Soal)",
+        "PK Set Acak 1 (30 Soal — target ≥2 jam)"
+      ]
+    },
+    {
+      "day": 2,
+      "title": "Hari 2 · Membaca Kritis & EYD V",
+      "tasks": [
+        "PBM Set Acak 1 (30 Soal · 10 Teks)",
+        "Ulasan Bank Salah"
+      ]
+    },
+    {
+      "day": 3,
+      "title": "Hari 3 · Simulasi CBT & Tryout Cepat",
+      "tasks": [
+        "Tryout Cepat 3 Subtes (30 Soal · 30 Menit)",
+        "Evaluasi Trik Cepat di Koreksi"
+      ]
+    },
+    {
+      "day": 4,
+      "title": "Hari 4 · Analitis, Grafik & Data",
+      "tasks": [
+        "PU Set Acak 2 (30 Soal Baru)",
+        "PK Set Acak 2 (30 Soal Baru)"
+      ]
+    },
+    {
+      "day": 5,
+      "title": "Hari 5 · Aljabar, Geometri & Peluang",
+      "tasks": [
+        "Ujian CBT PK (30 Soal · 20 Menit)",
+        "Ulasan Bank Salah"
+      ]
+    },
+    {
+      "day": 6,
+      "title": "Hari 6 · Teks Kompleks & Kecepatan",
+      "tasks": [
+        "PBM Set Acak 2 (30 Soal Baru · 10 Teks)",
+        "Tryout Cepat 2 (30 Soal Acak Baru)"
+      ]
+    },
+    {
+      "day": 7,
+      "title": "Hari 7 · Evaluasi Mingguan Penuh",
+      "tasks": [
+        "Tryout Penuh 3 Subtes (90 Soal · 75 Menit)",
+        "Cek Skor IRT per Subtes & Ekspor Rekap"
+      ]
+    }
+  ],
+  "subtests": [
+    {
+      "id": "PU",
+      "code": "PU",
+      "name": "Penalaran Umum",
+      "poolCount": 360,
+      "officialQuestionCount": 30,
+      "officialDurationMinutes": 30,
+      "description": "360 soal acak tiap sesi: deduksi, induksi, silogisme, analitis, grafik & tabel SVG, deret, serta penalaran kuantitatif.",
+      "studyNotes": [
+        {
+          "title": "Trik Cepat PU (<60 Detik per Soal)",
+          "points": [
+            "Aturan 60 Detik: Jika macet di atas 1 menit, tandai Ragu dan lanjut dulu — tidak ada sistem minus di UTBK.",
+            "Pegang Teks, Buang Asumsi: Kesimpulan logika hanya sah dari premis tertulis, bukan pengetahuan pribadi.",
+            "Inisial 1 Huruf (Analitis): Ubah nama orang jadi A-B-C-D-E lalu gambar slot urutan [1][2][3][4][5].",
+            "Metode Grafik S-L-U-T: Skimming judul, Labels sumbu, Units satuan, lalu Trends arah data."
+          ]
+        },
+        {
+          "title": "Silogisme, Kontraposisi & Jebakan Logika",
+          "diagramSvg": "<svg viewBox=\"0 0 360 135\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"4\" width=\"352\" height=\"127\" rx=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\"0.18\"/><rect x=\"18\" y=\"20\" width=\"96\" height=\"44\" rx=\"8\" fill=\"#4f46e5\" fill-opacity=\"0.14\" stroke=\"#4f46e5\" stroke-width=\"1.8\"/><text x=\"66\" y=\"47\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"12\" font-weight=\"700\">p → q</text><line x1=\"122\" y1=\"42\" x2=\"154\" y2=\"42\" stroke=\"currentColor\" stroke-width=\"1.8\"/><rect x=\"162\" y=\"20\" width=\"178\" height=\"44\" rx=\"8\" fill=\"#0d9488\" fill-opacity=\"0.14\" stroke=\"#0d9488\" stroke-width=\"1.8\"/><text x=\"251\" y=\"39\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"11\" font-weight=\"700\">Ekuivalen Kontraposisi</text><text x=\"251\" y=\"55\" text-anchor=\"middle\" fill=\"#0d9488\" font-size=\"12\" font-weight=\"800\">~q → ~p</text><text x=\"180\" y=\"96\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"10.8\" font-weight=\"600\">De Morgan: ~(p ∨ q) ≡ ~p ∧ ~q  |  Negasi: ~(p → q) ≡ p ∧ ~q</text><text x=\"180\" y=\"116\" text-anchor=\"middle\" fill=\"#d97706\" font-size=\"10.5\" font-weight=\"700\">Jebakan: Semua A=B + Sebagian B=C tidak menyimpulkan Sebagian A=C</text></svg>",
+          "points": [
+            "Implikasi p → q selalu ekuivalen dengan kontraposisinya (~q → ~p), bukan invers atau konvers.",
+            "Negasi implikasi ~(p → q) adalah p ∧ ~q (syarat terpenuhi tetapi akibat tidak terjadi).",
+            "Korelasi bukan kausalitas tunggal: selalu cek variabel perancu pada wacana."
+          ]
+        },
+        {
+          "title": "Rumus Kilat Deret, Rasio & Kecepatan",
+          "points": [
+            "Pertumbuhan persen = ((Baru − Lama) / Lama) × 100%, jangan tertukar dengan selisih absolut.",
+            "Kecepatan pergi-pulang jarak sama = 2·v₁·v₂ / (v₁ + v₂); berpapasan t = Jarak / (v₁ + v₂).",
+            "Kerja bersama 2 mesin: t = (a × b) / (a + b). Jika deret naik-turun, pisahkan larik ganjil dan genap."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PK",
+      "code": "PK",
+      "name": "Pengetahuan Kuantitatif",
+      "poolCount": 360,
+      "officialQuestionCount": 30,
+      "officialDurationMinutes": 20,
+      "description": "360 soal acak tiap sesi: P vs Q, Kecukupan Data (1)&(2), 4 Pernyataan, geometri bergambar SVG, aljabar, fungsi, peluang & statistika.",
+      "studyNotes": [
+        {
+          "title": "Trik Cepat PK (20 Menit = 40–60 Detik/Soal)",
+          "points": [
+            "Uji Angka Batas di P vs Q: Coba x = -2, 0, 1/2, dan 2. Begitu hasil berbalik (> lalu <), langsung pilih Informasi Tidak Cukup.",
+            "Kecukupan Data Tanpa Menghitung Penuh: Cukup pastikan apakah persamaan punya solusi tunggal, tidak perlu cari angkanya sampai akhir.",
+            "Eliminasi 4 Pernyataan (1)-(4): Cek pernyataan (1) dulu; jika (1) benar, eliminasi opsi yang tidak memuat (1) atau uji (4) jika sering jadi pembeda."
+          ]
+        },
+        {
+          "title": "Strategi Hubungan P & Q serta Kecukupan Data",
+          "diagramSvg": "<svg viewBox=\"0 0 360 140\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"10\" width=\"160\" height=\"118\" rx=\"10\" fill=\"#4f46e5\" fill-opacity=\"0.09\" stroke=\"#4f46e5\" stroke-width=\"1.6\"/><text x=\"90\" y=\"32\" text-anchor=\"middle\" fill=\"#4f46e5\" font-size=\"12\" font-weight=\"800\">Strategi P vs Q</text><text x=\"22\" y=\"54\" fill=\"currentColor\" font-size=\"10.5\">1. Uji kasus ekstrem:</text><text x=\"22\" y=\"72\" fill=\"currentColor\" font-size=\"10.5\">   negatif, 0, pecahan, &gt;1</text><text x=\"22\" y=\"92\" fill=\"currentColor\" font-size=\"10.5\">2. Jika bisa &gt; dan &lt;:</text><text x=\"22\" y=\"110\" fill=\"#d97706\" font-size=\"10.5\" font-weight=\"700\">   → Informasi tidak cukup</text><rect x=\"190\" y=\"10\" width=\"160\" height=\"118\" rx=\"10\" fill=\"#0d9488\" fill-opacity=\"0.09\" stroke=\"#0d9488\" stroke-width=\"1.6\"/><text x=\"270\" y=\"32\" text-anchor=\"middle\" fill=\"#0d9488\" font-size=\"12\" font-weight=\"800\">Kecukupan Data</text><text x=\"202\" y=\"54\" fill=\"currentColor\" font-size=\"10.5\">1. Uji (1) SAJA dulu</text><text x=\"202\" y=\"72\" fill=\"currentColor\" font-size=\"10.5\">2. Lupakan (1), uji (2) SAJA</text><text x=\"202\" y=\"92\" fill=\"currentColor\" font-size=\"10.5\">3. Baru gabung (1) + (2)</text><text x=\"202\" y=\"110\" fill=\"#d97706\" font-size=\"10.5\" font-weight=\"700\">   Cek persamaan kelipatan!</text></svg>",
+          "points": [
+            "Pada Kecukupan Data, uji (1) SAJA dulu, lalu lupakan (1) dan uji (2) SAJA.",
+            "Waspadai dua persamaan yang sebenarnya kelipatan satu sama lain (tidak menambah informasi baru)."
+          ]
+        },
+        {
+          "title": "Rumus Geometri Wajib Kuasai",
+          "diagramSvg": "<svg viewBox=\"0 0 360 135\" xmlns=\"http://www.w3.org/2000/svg\"><polygon points=\"36,110 36,30 156,110\" fill=\"#4f46e5\" fill-opacity=\"0.12\" stroke=\"#4f46e5\" stroke-width=\"2\"/><text x=\"24\" y=\"74\" fill=\"currentColor\" font-size=\"11\" font-weight=\"700\">a</text><text x=\"96\" y=\"124\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"11\" font-weight=\"700\">b</text><text x=\"108\" y=\"62\" fill=\"#4f46e5\" font-size=\"11\" font-weight=\"700\">c = √(a²+b²)</text><text x=\"96\" y=\"18\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"10.5\" font-weight=\"700\">Tripel: 3-4-5, 5-12-13, 6-8-10</text><circle cx=\"268\" cy=\"70\" r=\"44\" fill=\"#0d9488\" fill-opacity=\"0.09\" stroke=\"#0d9488\" stroke-width=\"2\"/><line x1=\"268\" y1=\"70\" x2=\"234\" y2=\"96\" stroke=\"#d97706\" stroke-width=\"1.8\"/><line x1=\"268\" y1=\"70\" x2=\"302\" y2=\"96\" stroke=\"#d97706\" stroke-width=\"1.8\"/><line x1=\"268\" y1=\"26\" x2=\"234\" y2=\"96\" stroke=\"#0d9488\" stroke-width=\"1.8\"/><line x1=\"268\" y1=\"26\" x2=\"302\" y2=\"96\" stroke=\"#0d9488\" stroke-width=\"1.8\"/><text x=\"268\" y=\"88\" text-anchor=\"middle\" fill=\"#d97706\" font-size=\"10.5\" font-weight=\"800\">2α</text><text x=\"268\" y=\"52\" text-anchor=\"middle\" fill=\"#0d9488\" font-size=\"10.5\" font-weight=\"800\">α</text><text x=\"268\" y=\"128\" text-anchor=\"middle\" fill=\"currentColor\" font-size=\"10\" font-weight=\"600\">Sudut Keliling = ½ Sudut Pusat</text></svg>",
+          "points": [
+            "Hafalkan Tripel Pythagoras: (3,4,5), (5,12,13), (8,15,17), (7,24,25) beserta kelipatannya.",
+            "Sudut dalam sepihak garis sejajar berjumlah 180°; sudut keliling = ½ × sudut pusat."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PBM",
+      "code": "PBM",
+      "name": "Pemahaman Bacaan & Menulis",
+      "poolCount": 300,
+      "officialQuestionCount": 30,
+      "officialDurationMinutes": 25,
+      "description": "300 soal berbasis 100 teks bernomor orisinal (diacak per blok 3 soal/teks): EYD V, kata baku KBBI V, kalimat efektif, dan kepaduan paragraf.",
+      "studyNotes": [
+        {
+          "title": "Trik Cepat PBM (Baca Soal Dulu, Baru Teks)",
+          "points": [
+            "Jangan baca wacana dari awal sampai akhir sebelum tahu pertanyaannya. Langsung lompat ke nomor kalimat yang ditunjuk soal.",
+            "Setiap 3 soal PBM merujuk pada teks yang sama secara berurutan agar fokus membaca tetap terjaga.",
+            "Cek pleonasme klasik: 'para siswa-siswa', 'sangat maksimal sekali', 'agar supaya', 'naik ke atas'."
+          ]
+        },
+        {
+          "title": "Kaidah Kritis EYD V & Kata Baku KBBI V",
+          "diagramSvg": "<svg viewBox=\"0 0 360 135\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"10\" width=\"162\" height=\"114\" rx=\"10\" fill=\"#4f46e5\" fill-opacity=\"0.09\" stroke=\"#4f46e5\" stroke-width=\"1.6\"/><text x=\"91\" y=\"32\" text-anchor=\"middle\" fill=\"#4f46e5\" font-size=\"11.5\" font-weight=\"800\">Bentuk Terikat (Serangkai)</text><text x=\"22\" y=\"54\" fill=\"currentColor\" font-size=\"10.5\">• pascapakai, antarmoda</text><text x=\"22\" y=\"72\" fill=\"currentColor\" font-size=\"10.5\">• bioplastik, antartetangga</text><text x=\"22\" y=\"92\" fill=\"currentColor\" font-size=\"10.5\">• Pakai tanda hubung jika</text><text x=\"22\" y=\"108\" fill=\"#d97706\" font-size=\"10.5\" font-weight=\"700\">  diikuti kapital: non-ASEAN</text><rect x=\"188\" y=\"10\" width=\"162\" height=\"114\" rx=\"10\" fill=\"#0d9488\" fill-opacity=\"0.09\" stroke=\"#0d9488\" stroke-width=\"1.6\"/><text x=\"269\" y=\"32\" text-anchor=\"middle\" fill=\"#0d9488\" font-size=\"11.5\" font-weight=\"800\">Kaidah Koma &amp; KBBI</text><text x=\"200\" y=\"54\" fill=\"currentColor\" font-size=\"10.5\">• Antarkalimat: Namun,</text><text x=\"200\" y=\"72\" fill=\"currentColor\" font-size=\"10.5\">  Sebaliknya, Padahal,</text><text x=\"200\" y=\"92\" fill=\"currentColor\" font-size=\"10.5\">• Baku: algoritme, risiko,</text><text x=\"200\" y=\"108\" fill=\"#0d9488\" font-size=\"10.5\" font-weight=\"700\">  standardisasi, lembap, gim</text></svg>",
+          "points": [
+            "Bentuk terikat (pasca-, antar-, bio-, non-, tuna-, swa-) ditulis serangkai dengan kata biasa; pakai tanda hubung jika diikuti huruf kapital (non-ASEAN).",
+            "Konjungsi antarkalimat (Namun, Sebaliknya, Padahal, Oleh karena itu) selalu diikuti tanda koma.",
+            "Kata baku langganan UTBK: algoritme, autentikasi, diperbarui, gim, indra, lembap, risiko, standardisasi, praktik, sistem, analisis."
+          ]
+        }
+      ]
+    }
+  ]
+}
